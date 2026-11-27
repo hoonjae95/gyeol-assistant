@@ -1,0 +1,28 @@
+# 변동 가능한 값은 모두 환경변수로 덮어쓸 수 있다 (docs/standards/code-convention.md "설정 외부화")
+spring:
+  application:
+    name: gyeol
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gyeol}
+    username: ${DB_USERNAME:gyeol}
+    password: ${DB_PASSWORD:gyeol}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
+      max-lifetime: ${DB_MAX_LIFETIME_MS:1800000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -16,7 +16,7 @@
 | AI 기술 활용 서비스 개발·고도화 | RAG 엔진(검색 → 근거 기반 생성 → 출처 표시 → 근거 부족 시 상담원 연결 안내) |
 | 프로젝트 분석·설계 및 개발 PL | 이 설계서, ADR, 표준 문서, 일정 계획 |
 | AI 코딩 어시스턴트·개발 Agent 도입 | PR 자동 리뷰·테스트 보강 제안 GitHub Actions, 저장소 `CLAUDE.md`·`.claude/commands` |
-| Java, Spring Boot, Vue.js | Spring Boot 3.x(Java 21) + Vue 3 |
+| Java, Spring Boot, Vue.js | Spring Boot 4.1(Java 21) + Vue 3 |
 | 서비스 분석·설계, 시스템 연계 | LLM/임베딩 Adapter(Ollama·Claude·OpenAI 교체), Retry·Timeout |
 | Vector DB, 검색 시스템, AI 연계 | PostgreSQL pgvector + pg_trgm 하이브리드 검색(RRF), Recall@k 평가 |
 | 아키텍처 설계·기술 표준화·리딩 | Step 기반 엔진 구조, `docs/standards/` 표준 문서와 CI 강제 |
@@ -30,7 +30,7 @@
 
 ```
 gyeol-assistant/
-├── backend/            Spring Boot 3.x, Java 21, Gradle
+├── backend/            Spring Boot 4.1, Java 21, Gradle
 ├── frontend/           Vue 3, Vite, PrimeVue 4, Tailwind
 ├── docs/
 │   ├── standards/      공통 응답, 예외, 로깅, 컨벤션, 커밋·PR 규칙
@@ -49,7 +49,7 @@ gyeol-assistant/
 
 | 영역 | 선택 | 이유 |
 |---|---|---|
-| Backend | Java 21, Spring Boot 3.x, Spring Web, Spring Data JPA, Flyway, Gradle | 지원자 주력 스택, 공고 지원자격 |
+| Backend | Java 21, Spring Boot 4.1, Spring Web, Spring Data JPA, Flyway, Gradle | 지원자 주력 스택, 공고 지원자격 |
 | DB / Vector | PostgreSQL 16 + pgvector + pg_trgm | DB 하나로 벡터·키워드·업무 데이터 처리, docker 한 대로 재현 |
 | AI | `ChatModelPort`, `EmbeddingPort` 인터페이스 + 구현체 Ollama(기본) / Claude / OpenAI / Fake | 리뷰어가 API 키 없이 실행 가능, 설정만으로 상용 API 전환 |
 | Frontend | Vue 3 (Composition API), Vite, PrimeVue 4, Tailwind, Vue Router | 공고 지원자격, 지원자 실무(SKT STTAdmin) 스택 |

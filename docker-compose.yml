@@ -1,0 +1,28 @@
+# 로컬 실행 환경. 값은 .env(없으면 기본값)로 바꾼다. 예시는 .env.example 참고.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gyeol}
+      POSTGRES_USER: ${DB_USERNAME:-gyeol}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gyeol}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.40.18
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:
