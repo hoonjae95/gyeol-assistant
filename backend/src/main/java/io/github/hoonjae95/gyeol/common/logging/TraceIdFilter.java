@@ -1,7 +1,6 @@
 package io.github.hoonjae95.gyeol.common.logging;
 
 import java.io.IOException;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.slf4j.MDC;
@@ -44,6 +43,6 @@ public class TraceIdFilter extends OncePerRequestFilter {
 		if (incoming != null && SAFE_TRACE_ID.matcher(incoming).matches()) {
 			return incoming;
 		}
-		return UUID.randomUUID().toString().replace("-", "");
+		return TraceContext.newTraceId();
 	}
 }

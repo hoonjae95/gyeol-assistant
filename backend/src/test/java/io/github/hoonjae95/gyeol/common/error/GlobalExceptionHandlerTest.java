@@ -11,9 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,13 +27,21 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
+import io.github.hoonjae95.gyeol.auth.ApiAuthErrorHandler;
+import io.github.hoonjae95.gyeol.common.api.ApiErrorWriter;
 import io.github.hoonjae95.gyeol.common.config.SecurityConfig;
 import io.github.hoonjae95.gyeol.common.logging.TraceIdFilter;
+import io.github.hoonjae95.gyeol.common.ratelimit.RateLimitProperties;
 
 @WebMvcTest(controllers = GlobalExceptionHandlerTest.TestController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, TraceIdFilter.class,
-	GlobalExceptionHandlerTest.TestController.class})
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, TraceIdFilter.class, ApiAuthErrorHandler.class,
+	ApiErrorWriter.class, GlobalExceptionHandlerTest.TestController.class})
+// 슬라이스에도 서블릿 필터(RateLimitFilter)가 올라오므로 설정만 바인딩한다(기본값: 비활성).
+@EnableConfigurationProperties(RateLimitProperties.class)
 class GlobalExceptionHandlerTest {
+
+	@MockitoBean
+	private JwtDecoder jwtDecoder;
 
 	@Autowired
 	private MockMvc mockMvc;

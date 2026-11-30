@@ -1,5 +1,11 @@
 # 통합 테스트: 스케줄 워커는 끄고 테스트에서 직접 호출한다
 gyeol:
+  auth:
+    admin:
+      username: admin
+      password: test-admin-password
+  rate-limit:
+    enabled: false        # 요청 제한은 RateLimitFilterTest에서 따로 켠다
   indexing:
     enabled: false
   rag:

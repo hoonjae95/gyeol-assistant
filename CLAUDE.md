@@ -13,6 +13,8 @@ docker compose up -d postgres ollama     # 로컬 의존 서비스
 cd backend && ./gradlew check            # 포맷 검사 + PMD + 테스트 (커밋 전 필수)
 cd backend && ./gradlew spotlessApply    # 포맷 자동 적용
 cd backend && ./gradlew bootRun          # 백엔드 실행 (:8080)
+cd frontend && npm ci && npm run dev    # 프론트 개발 서버 (:5173, /api는 :8080으로 프록시)
+cd frontend && npm run check            # Biome 포맷·린트 (커밋 전 필수)
 ```
 
 ## 반드시 지킬 표준 (`docs/standards/`)

@@ -21,7 +21,10 @@ public class ChatService {
 	}
 
 	public ChatResponse ask(String question) {
-		return ChatResponse.from(ragEngine.run(new RagContext(TraceContext.currentTraceId(), question)));
+		// 요청 밖에서 호출되면 MDC에 traceId가 없다. 그대로 두면 질의 로그(trace_id NOT NULL) 저장이 실패하므로 새로 만든다.
+		String traceId = TraceContext.currentTraceId();
+		return ChatResponse.from(ragEngine
+			.run(new RagContext(traceId == null ? TraceContext.newTraceId() : traceId, question)));
 	}
 
 	public void feedback(long queryId, FeedbackRating rating, String comment) {

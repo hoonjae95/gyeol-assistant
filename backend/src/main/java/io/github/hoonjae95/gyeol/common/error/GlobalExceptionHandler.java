@@ -9,6 +9,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -47,6 +48,14 @@ public class GlobalExceptionHandler {
 		String causeType = e.getMostSpecificCause().getClass().getSimpleName();
 		LOG.warn("unreadable request body: {}", causeType);
 		return toResponse(CommonErrorCode.INVALID_INPUT, CommonErrorCode.INVALID_INPUT.defaultMessage());
+	}
+
+	/** 쿼리 파라미터 형식 오류(예: 없는 결과 코드, 잘못된 시각 형식)는 500이 아니라 입력 오류로 응답한다. */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+		String name = e.getName();
+		LOG.warn("parameter type mismatch name={}", name);
+		return toResponse(CommonErrorCode.INVALID_INPUT, name + ": 형식이 올바르지 않습니다.");
 	}
 
 	@ExceptionHandler(MaxUploadSizeExceededException.class)

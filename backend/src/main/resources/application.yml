@@ -83,3 +83,28 @@ gyeol:
       - 'ignore\s+(all\s+|the\s+)?(previous|above|prior)\s+(instructions|rules)'
       - '(시스템|system)\s*(프롬프트|prompt)'
       - '너는\s*이제부터'
+  auth:
+    admin:
+      username: ${ADMIN_USERNAME:admin}
+      password: ${ADMIN_PASSWORD:}         # 비어 있으면 운영자 로그인 비활성
+    jwt:
+      secret: ${JWT_SECRET:}               # 32바이트 이상. 비어 있으면 기동마다 무작위 키
+      issuer: gyeol
+      ttl: ${JWT_TTL:2h}
+  ops:
+    default-page-size: 20
+    max-page-size: 100
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    max-tracked-keys: 10000
+    rules:
+      - name: chat
+        path-pattern: /api/v1/chat/**
+        method: POST
+        limit: ${RATE_LIMIT_CHAT_PER_MINUTE:20}
+        window: 1m
+      - name: login
+        path-pattern: /api/v1/auth/login
+        method: POST
+        limit: ${RATE_LIMIT_LOGIN_PER_MINUTE:5}
+        window: 1m
