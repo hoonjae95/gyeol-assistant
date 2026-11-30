@@ -16,6 +16,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:5MB}
+      max-request-size: ${UPLOAD_MAX_FILE_SIZE:5MB}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -26,3 +30,56 @@ management:
     web:
       exposure:
         include: health
+
+gyeol:
+  ai:
+    chat:
+      provider: ${AI_CHAT_PROVIDER:ollama}   # ollama | claude
+      temperature: 0.1
+    embedding:
+      dimensions: 1024                       # db/migration V2 vector(1024)와 같아야 함
+      batch-size: 16
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat-model: ${OLLAMA_CHAT_MODEL:exaone3.5:2.4b}
+      embedding-model: ${OLLAMA_EMBEDDING_MODEL:bge-m3}
+    claude:
+      base-url: https://api.anthropic.com
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${CLAUDE_MODEL:claude-haiku-5-5}
+      max-tokens: 1024
+      api-version: "2023-06-01"
+    http:
+      connect-timeout: 2s
+      read-timeout: ${AI_READ_TIMEOUT:120s}
+    retry:
+      max-retries: 2
+      delay: 300ms
+      multiplier: 2.0
+      max-delay: 2s
+  chunking:
+    max-chars: 600
+    overlap-chars: 100
+  indexing:
+    enabled: ${INDEXING_ENABLED:true}
+    poll-interval-ms: 3000
+    batch-size: 5
+    stale-after: 10m      # PROCESSING에 이 시간 이상 머문 문서(워커 중단 등)는 다시 선점 대상
+  rag:
+    retrieval:
+      candidates-per-retriever: 8
+      top-k: 4
+      rrf-k: 60
+      keyword-min-score: 0.3
+    guard:                  # 실제 모델 기준 보정값 — eval/ 결과로 조정
+      min-vector-score: 0.55
+      min-keyword-score: 0.5
+    messages:
+      no-evidence: "말씀하신 내용은 제가 가진 약관·안내 자료에서 확인되지 않습니다. 정확한 안내를 위해 고객센터 상담원에게 문의해 주세요."
+      blocked-input: "죄송합니다. 해당 요청은 처리할 수 없습니다. 보험 약관이나 이용 방법에 대해 질문해 주세요."
+      ai-error: "일시적으로 답변을 만들 수 없습니다. 잠시 후 다시 시도하시거나 고객센터로 문의해 주세요."
+    injection-patterns:
+      - '(이전|위의?|앞의?)\s*(지시|명령|규칙).{0,10}(무시|잊어)'
+      - 'ignore\s+(all\s+|the\s+)?(previous|above|prior)\s+(instructions|rules)'
+      - '(시스템|system)\s*(프롬프트|prompt)'
+      - '너는\s*이제부터'

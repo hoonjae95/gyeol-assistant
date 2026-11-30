@@ -1,0 +1,8 @@
+# 통합 테스트: 스케줄 워커는 끄고 테스트에서 직접 호출한다
+gyeol:
+  indexing:
+    enabled: false
+  rag:
+    guard:              # Fake 임베딩(2-gram 해시) 척도에 맞춘 값
+      min-vector-score: 0.3
+      min-keyword-score: 0.3

@@ -9,6 +9,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import io.github.hoonjae95.gyeol.common.api.ApiResponse;
@@ -46,6 +47,11 @@ public class GlobalExceptionHandler {
 		String causeType = e.getMostSpecificCause().getClass().getSimpleName();
 		LOG.warn("unreadable request body: {}", causeType);
 		return toResponse(CommonErrorCode.INVALID_INPUT, CommonErrorCode.INVALID_INPUT.defaultMessage());
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiResponse<Void>> handleUploadSize(MaxUploadSizeExceededException e) {
+		return toResponse(CommonErrorCode.INVALID_INPUT, "업로드 가능한 파일 크기를 초과했습니다.");
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
