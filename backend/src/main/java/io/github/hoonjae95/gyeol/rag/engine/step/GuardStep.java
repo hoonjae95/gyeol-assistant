@@ -1,5 +1,7 @@
 package io.github.hoonjae95.gyeol.rag.engine.step;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import io.github.hoonjae95.gyeol.rag.engine.RagContext;
@@ -32,19 +34,18 @@ public class GuardStep implements RagStep {
 
 	@Override
 	public void apply(RagContext context) {
-		double topVector = context.evidence()
-			.stream()
-			.mapToDouble(c -> c.scoreOf(VectorRetriever.RETRIEVER_NAME))
-			.max()
-			.orElse(0);
-		double topKeyword = context.evidence()
-			.stream()
-			.mapToDouble((FusedChunk c) -> c.scoreOf(KeywordRetriever.RETRIEVER_NAME))
-			.max()
-			.orElse(0);
-		boolean enough = topVector >= guard.minVectorScore() || topKeyword >= guard.minKeywordScore();
-		if (!enough) {
+		if (!hasEnoughEvidence(context.evidence())) {
 			context.complete(RagResultCode.NO_EVIDENCE, noEvidenceMessage);
 		}
+	}
+
+	/** 근거 충분성 판정. 검색 평가(eval)도 같은 기준을 쓰도록 공개한다. */
+	public boolean hasEnoughEvidence(List<FusedChunk> evidence) {
+		return topScore(evidence, VectorRetriever.RETRIEVER_NAME) >= guard.minVectorScore()
+			|| topScore(evidence, KeywordRetriever.RETRIEVER_NAME) >= guard.minKeywordScore();
+	}
+
+	public static double topScore(List<FusedChunk> evidence, String retriever) {
+		return evidence.stream().mapToDouble(c -> c.scoreOf(retriever)).max().orElse(0);
 	}
 }

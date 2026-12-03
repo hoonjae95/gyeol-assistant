@@ -1,5 +1,6 @@
 package io.github.hoonjae95.gyeol.common.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,8 +13,11 @@ import io.github.hoonjae95.gyeol.auth.ApiAuthErrorHandler;
 
 /**
  * 무상태(stateless) API 보안. 고객 API는 비로그인, 운영자 API(/api/v1/admin/**)는 ADMIN 권한 JWT가 필요하다.
+ * <p>
+ * 웹 서버 없이 뜨는 실행(검색 평가 eval 프로파일)에는 HTTP 보안이 필요 없으므로 웹 애플리케이션일 때만 등록한다.
  */
 @Configuration
+@ConditionalOnWebApplication
 public class SecurityConfig {
 
 	private static final String ADMIN_API = "/api/v1/admin/**";

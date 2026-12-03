@@ -66,7 +66,7 @@ class OllamaAdapterTest {
 
 		assertThat(answer).isEqualTo("답변입니다");
 		assertThat(lastBody.get()).contains("\"model\":\"test-chat\"", "\"stream\":false", "\"role\":\"system\"",
-			"\"content\":\"질문\"");
+			"\"content\":\"질문\"", "\"num_predict\":256");
 	}
 
 	@Test
@@ -125,7 +125,7 @@ class OllamaAdapterTest {
 	private AiProperties properties(int dimensions) {
 		String baseUrl = "http://localhost:" + server.getAddress().getPort();
 		return new AiProperties(new AiProperties.Chat("ollama", 0.1), new AiProperties.Embedding(dimensions, 16),
-			new AiProperties.Ollama(baseUrl, "test-chat", "test-embed"), null,
+			new AiProperties.Ollama(baseUrl, "test-chat", "test-embed", 256), null,
 			new AiProperties.Http(Duration.ofSeconds(1), Duration.ofSeconds(2)),
 			new AiProperties.Retry(2, Duration.ofMillis(10), 2.0, Duration.ofMillis(50)));
 	}

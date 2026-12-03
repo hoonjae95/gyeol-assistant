@@ -18,7 +18,8 @@ public record AiProperties(Chat chat, Embedding embedding, Ollama ollama, Claude
 	public record Embedding(int dimensions, int batchSize) {
 	}
 
-	public record Ollama(String baseUrl, String chatModel, String embeddingModel) {
+	/** @param maxTokens 답변 최대 토큰(num_predict). CPU 추론은 토큰 수에 비례해 느려지므로 상한으로 지연 시간을 묶는다 */
+	public record Ollama(String baseUrl, String chatModel, String embeddingModel, int maxTokens) {
 	}
 
 	/** @param apiKey 환경변수 ANTHROPIC_API_KEY로만 주입 */

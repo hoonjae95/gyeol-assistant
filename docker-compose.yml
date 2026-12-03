@@ -1,4 +1,6 @@
-# 로컬 실행 환경. 값은 .env(없으면 기본값)로 바꾼다. 예시는 .env.example 참고.
+# 전체 실행: cp .env.example .env (ADMIN_PASSWORD 설정) → docker compose up -d --build → http://localhost:8081
+# 개발 중에는 DB·모델만 띄우고 백엔드는 로컬 bootRun: docker compose up -d postgres ollama
+# 값은 .env(없으면 기본값)로 바꾼다. 예시는 .env.example 참고.
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -22,6 +24,58 @@ services:
       - "${OLLAMA_PORT:-11434}:11434"
     volumes:
       - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # 최초 1회 모델 내려받기 (이미 있으면 바로 끝남). 처음에는 약 3GB를 받으므로 수 분 걸린다.
+  ollama-pull:
+    image: ollama/ollama:0.40.18
+    entrypoint: ["sh", "-c", "ollama pull \"$$EMBEDDING_MODEL\" && ollama pull \"$$CHAT_MODEL\""]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-bge-m3}
+      CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-exaone3.5:2.4b}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-gyeol}
+      DB_USERNAME: ${DB_USERNAME:-gyeol}
+      DB_PASSWORD: ${DB_PASSWORD:-gyeol}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-exaone3.5:2.4b}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-bge-m3}
+      AI_CHAT_PROVIDER: ${AI_CHAT_PROVIDER:-ollama}
+      # CPU 전용 Ollama는 답변 1건에 1~2분 걸릴 수 있다. 타임아웃 후 재시도는 생성을 처음부터 다시 하므로 넉넉히 둔다
+      AI_READ_TIMEOUT: ${AI_READ_TIMEOUT:-240s}
+      OLLAMA_MAX_TOKENS: ${OLLAMA_MAX_TOKENS:-512}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      # 프론트(nginx) 뒤에서 실제 접속 IP를 받기 위함. Tomcat은 사설망(도커 네트워크) 프록시가 보낸 X-Forwarded-For만 믿는다.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   pgdata:

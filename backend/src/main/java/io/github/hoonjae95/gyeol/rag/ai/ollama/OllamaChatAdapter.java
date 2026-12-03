@@ -7,6 +7,8 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import io.github.hoonjae95.gyeol.rag.ai.AiException;
 import io.github.hoonjae95.gyeol.rag.ai.AiHttpClientFactory;
 import io.github.hoonjae95.gyeol.rag.ai.AiInvoker;
@@ -24,19 +26,21 @@ public class OllamaChatAdapter implements ChatModelPort {
 	private final AiInvoker invoker;
 	private final String model;
 	private final double temperature;
+	private final int maxTokens;
 
 	public OllamaChatAdapter(AiProperties properties, AiHttpClientFactory clientFactory, AiInvoker invoker) {
 		this.restClient = clientFactory.create(properties.ollama().baseUrl());
 		this.invoker = invoker;
 		this.model = properties.ollama().chatModel();
 		this.temperature = properties.chat().temperature();
+		this.maxTokens = properties.ollama().maxTokens();
 	}
 
 	@Override
 	public String generate(ChatPrompt prompt) {
 		ChatRequest request = new ChatRequest(model,
 			List.of(new Message("system", prompt.system()), new Message("user", prompt.user())), false,
-			new Options(temperature));
+			new Options(temperature, maxTokens));
 		ChatResponse response = invoker.call("ollama.chat", () -> restClient.post()
 			.uri("/api/chat")
 			.contentType(MediaType.APPLICATION_JSON)
@@ -60,7 +64,8 @@ public class OllamaChatAdapter implements ChatModelPort {
 	record Message(String role, String content) {
 	}
 
-	record Options(double temperature) {
+	record Options(double temperature, @JsonProperty("num_predict")
+	int numPredict) {
 	}
 
 	record ChatResponse(Message message) {

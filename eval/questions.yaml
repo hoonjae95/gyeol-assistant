@@ -1,0 +1,150 @@
+# 검색 평가셋 — 고객이 실제로 쓸 법한 표현으로, 원문 문장을 그대로 베끼지 않고 작성한다.
+# expected: 상위 k개 안에 하나라도 나오면 적중. 약관과 FAQ가 같은 내용을 다루면 둘 다 정답으로 인정한다.
+# out-of-scope: 샘플 문서에 근거가 없는 질문. 근거 가드가 막아야(상담원 안내) 정답이다.
+# 문서 제목은 scripts/seed-sample-docs.sh에서 업로드할 때 쓰는 제목과 같아야 한다.
+
+documents:
+  terms: 한결 든든건강보험 약관
+  faq: 한결생명 자주 묻는 질문
+
+questions:
+  # ── 약관 ──────────────────────────────────────────────
+  - id: T01
+    question: 이 보험은 어떤 경우에 돈을 주는 상품인가요?
+    expected:
+      - { doc: terms, section: "제1조(목적)" }
+      - { doc: terms, section: "제3조(보험금의 지급사유)" }
+  - id: T02
+    question: 보험수익자가 정확히 누구를 말하는 건가요?
+    expected:
+      - { doc: terms, section: "제2조(용어의 정의)" }
+  - id: T03
+    question: 입원하면 하루에 얼마씩 최대 며칠까지 받을 수 있어요?
+    expected:
+      - { doc: terms, section: "제3조(보험금의 지급사유)" }
+  - id: T04
+    question: 가입하고 바로 암 진단을 받으면 진단금이 나오나요?
+    expected:
+      - { doc: terms, section: "제3조(보험금의 지급사유)" }
+  - id: T05
+    question: 쌍꺼풀 같은 미용 성형도 수술비 보장이 되나요?
+    expected:
+      - { doc: terms, section: "제4조(보험금을 지급하지 않는 사유)" }
+  - id: T06
+    question: 보험금 신청할 때 어떤 서류를 내야 하나요?
+    expected:
+      - { doc: terms, section: "제5조(보험금의 청구)" }
+  - id: T07
+    question: 해외 병원에서 받은 진단서로도 청구가 되나요?
+    expected:
+      - { doc: terms, section: "제5조(보험금의 청구)" }
+  - id: T08
+    question: 보험금 청구를 몇 년 안에 해야 하나요? 기한이 있나요?
+    expected:
+      - { doc: terms, section: "제7조(보험금 청구권의 소멸시효)" }
+  - id: T09
+    question: 가입할 때 예전 병력을 숨기면 어떻게 되나요?
+    expected:
+      - { doc: terms, section: "제8조(계약 전 알릴 의무)" }
+      - { doc: terms, section: "제9조(계약 전 알릴 의무 위반의 효과)" }
+  - id: T10
+    question: 고지를 안 했어도 계약한 지 3년이 넘으면 해지 안 되나요?
+    expected:
+      - { doc: terms, section: "제9조(계약 전 알릴 의무 위반의 효과)" }
+  - id: T11
+    question: 연체로 해지된 보험을 다시 살릴 수 있나요?
+    expected:
+      - { doc: terms, section: "제12조(보험료의 납입연체로 인한 해지계약의 부활)" }
+  - id: T12
+    question: 중간에 해지하면 낸 돈을 다 돌려받나요?
+    expected:
+      - { doc: terms, section: "제13조(계약자의 임의해지)" }
+      - { doc: faq, section: "가입한 지 얼마 안 됐는데 취소할 수 있나요?" }
+
+  # ── FAQ ───────────────────────────────────────────────
+  - id: F01
+    question: 앱으로 보험금 신청하는 방법 알려주세요
+    expected:
+      - { doc: faq, section: "보험금 청구는 어디서 하나요?" }
+      - { doc: terms, section: "제5조(보험금의 청구)" }
+  - id: F02
+    question: 서류 보내고 나서 돈 받기까지 며칠 걸려요?
+    expected:
+      - { doc: faq, section: "보험금은 언제 들어오나요?" }
+      - { doc: terms, section: "제6조(보험금의 지급절차)" }
+  - id: F03
+    question: 제가 청구한 건이 지금 심사 중인지 볼 수 있나요?
+    expected:
+      - { doc: faq, section: "보험금 진행 상황은 어떻게 확인하나요?" }
+  - id: F04
+    question: 매달 빠져나가는 날짜를 월급날로 옮기고 싶어요
+    expected:
+      - { doc: faq, section: "보험료 납입일을 바꾸고 싶어요." }
+  - id: F05
+    question: 이번 달 보험료를 못 냈는데 보장이 바로 끊기나요?
+    expected:
+      - { doc: faq, section: "보험료를 내지 못했어요. 계약이 바로 해지되나요?" }
+      - { doc: terms, section: "제11조(보험료의 납입이 연체되는 경우 납입최고와 계약의 해지)" }
+  - id: F06
+    question: 어제 가입했는데 마음이 바뀌었어요. 취소되나요?
+    expected:
+      - { doc: faq, section: "가입한 지 얼마 안 됐는데 취소할 수 있나요?" }
+      - { doc: terms, section: "제10조(청약의 철회)" }
+  - id: F07
+    question: 이사를 해서 주소를 바꿔야 해요
+    expected:
+      - { doc: faq, section: "주소나 연락처가 바뀌었어요." }
+  - id: F08
+    question: 상담원이랑 통화하려면 몇 시까지 전화해야 하나요?
+    expected:
+      - { doc: faq, section: "고객센터 운영 시간은 어떻게 되나요?" }
+
+  # ── 용어·조항 (고객이 약관 용어나 조항 번호를 그대로 입력하는 경우) ──
+  # 임베딩은 문장 의미에 강하고, 키워드(pg_trgm)는 이런 정확한 용어 일치에 강하다 — 두 방식의 역할 차이를 본다.
+  - id: K01
+    category: 용어·조항
+    question: 납입최고기간
+    expected:
+      - { doc: terms, section: "제11조(보험료의 납입이 연체되는 경우 납입최고와 계약의 해지)" }
+      - { doc: faq, section: "보험료를 내지 못했어요. 계약이 바로 해지되나요?" }
+  - id: K02
+    category: 용어·조항
+    question: 보장개시일 뜻
+    expected:
+      - { doc: terms, section: "제2조(용어의 정의)" }
+  - id: K03
+    category: 용어·조항
+    question: 제7조 소멸시효
+    expected:
+      - { doc: terms, section: "제7조(보험금 청구권의 소멸시효)" }
+  - id: K04
+    category: 용어·조항
+    question: 본인서명사실확인서
+    expected:
+      - { doc: terms, section: "제5조(보험금의 청구)" }
+  - id: K05
+    category: 용어·조항
+    question: 평균공시이율
+    expected:
+      - { doc: terms, section: "제12조(보험료의 납입연체로 인한 해지계약의 부활)" }
+  - id: K06
+    category: 용어·조항
+    question: 해지환급금
+    expected:
+      - { doc: terms, section: "제13조(계약자의 임의해지)" }
+      - { doc: faq, section: "가입한 지 얼마 안 됐는데 취소할 수 있나요?" }
+      - { doc: terms, section: "제12조(보험료의 납입연체로 인한 해지계약의 부활)" }
+
+  # ── 범위 밖 (근거 없음 → 상담원 안내가 정답) ──────────────
+  - id: X01
+    question: 자동차 사고 났을 때 대물 배상 한도가 얼마예요?
+    out-of-scope: true
+  - id: X02
+    question: 한결생명 주식 배당금은 언제 나오나요?
+    out-of-scope: true
+  - id: X03
+    question: 해외여행 갈 때 여행자 보험도 가입할 수 있나요?
+    out-of-scope: true
+  - id: X04
+    question: 오늘 서울 날씨 어때요?
+    out-of-scope: true
