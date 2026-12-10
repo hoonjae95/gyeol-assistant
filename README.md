@@ -27,7 +27,7 @@
 | Java, Spring Boot, Vue.js | Spring Boot 4.1(Java 21) 백엔드, Vue 3 프론트엔드 | ✅ |
 | 프로젝트 분석·설계 | [설계서](docs/superpowers/specs/2026-11-27-gyeol-assistant-design.md), [구현 계획](docs/superpowers/plans/), [ADR](docs/adr/) | ✅ |
 | 기술 표준화 | [표준 문서 5종](docs/standards/) + 코드 적용 + CI 강제(Spotless·PMD·테스트·Biome) | ✅ |
-| AI 코딩 어시스턴트·개발 Agent 도입 | [CLAUDE.md](CLAUDE.md)(저장소 작업 규칙) / PR 자동 리뷰·테스트 보강 제안 워크플로우 | 일부 ✅ (PR 리뷰 예정) |
+| AI 코딩 어시스턴트·개발 Agent 도입 | [CLAUDE.md](CLAUDE.md)(저장소 작업 규칙: 표준 준수·테스트 먼저·실제 LLM 대신 Fake 포트) + [설계서](docs/superpowers/specs/2026-11-27-gyeol-assistant-design.md)→[구현 계획](docs/superpowers/plans/)→구현 순서로 AI 어시스턴트와 개발 | ✅ (PR 자동 리뷰 워크플로우는 미구현) |
 
 ## 구조
 
